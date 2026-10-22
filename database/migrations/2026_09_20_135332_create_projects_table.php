@@ -11,9 +11,14 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('projects', function (Blueprint $table) {
-        $table->enum('status', ['draft', 'published'])->default('draft');
+        Schema::create('projects', function (Blueprint $table) {
+            $table->id();
+            $table->string('title');
+            $table->text('description')->nullable();
+            $table->enum('status', ['draft', 'published'])->default('draft');
+            $table->timestamps();
         });
+        
     }
 
     /**
@@ -21,8 +26,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('projects', function (Blueprint $table) {
-        $table->dropColumn('status');
-        });
+        Schema::dropIfExists('projects');
     }
 };

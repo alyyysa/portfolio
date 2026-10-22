@@ -1,31 +1,54 @@
-@extends('layouts.app')
+@extends('layouts.app') 
 
 @section('content')
-@if (session('success'))
-    <div class="alert alert-success">{{ session('success') }}</div>
-@endif
-<div class="jumbotron jumbotron-fluid">
-    <div class="container">
-        <div class="d-flex justify-content-between align-items-center mb-3">
-            <h1>Projects</h1>
-            <a href="{{ route('projects.trash') }}">Trash ({{ \App\Models\Project::onlyTrashed()->count() }})</a>
-            <a href="{{ route('projects.create') }}" class="btn btn-warning">Add Project</a>
+<div class="container mt-4">
+    <h2 class="mb-4">Projects</h2>
+
+    <form action="{{ route('projects.index') }}" method="GET" class="row g-3 mb-4 align-items-center">
+        <div class="col-auto">
+            <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari project..." class="form-control">
+        </div>
+        <input type="hidden" name="perPage" value="{{ request('perPage', 10) }}">
+        
+        <div class="col-auto">
+            <button type="submit" class="btn btn-primary">Cari</button>
+            @if(request('search') || request('perPage'))
+                <a href="{{ route('projects.index') }}" class="btn btn-secondary">Reset</a>
+            @endif
         </div>
 
-        @if(count($projects) > 0)
-            @foreach ($projects as $project)
-                <div class="well p-3 mb-3 border rounded">
-                    <h3>
-                        <a href="{{ route('projects.show', $project->id) }}">{{ $project->title }}</a>
-                    </h3>
-                    <small>Tanggal: {{ $project->created_at }}</small>
-                </div>
+        <div class="col-auto ms-auto d-flex align-items-center gap-2">
+            <label for="perPage" class="col-form-label">Tampilkan:</label>
+            <select name="perPage" id="perPage" onchange="this.form.submit()" class="form-select w-auto">
+                <option value="5" {{ request('perPage') == 5 ? 'selected' : '' }}>5</option>
+                <option value="10" {{ request('perPage') == 10 || !request('perPage') ? 'selected' : '' }}>10</option>
+                <option value="25" {{ request('perPage') == 25 ? 'selected' : '' }}>25</option>
+            </select>
+            <span>data</span>
+        </div>
+    </form>
+
+    <table class="table table-bordered table-striped">
+        <thead>
+            <tr>
+                <th>No</th>
+                <th>Judul Project</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach ($projects as $index => $project)
+                <tr>
+                    <td class="text-center" style="width: 50px;">{{ $projects->firstItem() + $index }}</td>
+                    <td>{{ $project->title }}</td>
+                    <td>{{ $project->status ?? '-' }}</td>
+                </tr>
             @endforeach
-        @else
-            <h3>Tidak ada data.</h3>
-        @endif
+        </tbody>
+    </table>
+
+    <div class="d-flex justify-content-center mt-4">
+        {{ $projects->links() }}
     </div>
 </div>
 @endsection
-
-

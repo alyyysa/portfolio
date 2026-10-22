@@ -7,16 +7,20 @@ use App\Models\Project;
 
 class ProjectController extends Controller
 {
-    
-    public function index()
-    {
-        $data = array(
-        'id' => "projects",
-        'projects' => Project::all()
-        );
-        return view('projects.index')->with($data);
-    }
 
+    public function index(Request $request)
+    {
+        $search = $request->input('search');
+        $perPage = $request->input('perPage', 10);
+        $projects = Project::when($search, function ($query, $search) {
+            return $query->where('title', 'like', '%' . $search . '%');
+            })
+            ->orderBy('created_at', 'desc')
+            ->paginate($perPage)
+            ->appends(['search' => $search, 'perPage' => $perPage]);
+            
+        return view('projects.index', compact('projects', 'search', 'perPage'));
+    }
     
     public function create()
     {
