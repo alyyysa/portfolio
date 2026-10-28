@@ -10,9 +10,9 @@ class PostTableSeeder extends Seeder
 {
     public function run(): void
     {        
-        for ($i = 1; $i <= 50; $i++) {
+        for ($i = 1; $i <= 25; $i++) {
             Project::create([
-                'title' => 'Project Judul Ke-' . $i,
+                'title' => 'Project Judul Ke-' . rand(100, 999),
                 'description' => 'Deskripsi untuk project judul ke-' . $i,
                 'status' => 'draft',
             ]);

@@ -1,13 +1,16 @@
-@extends('layouts.app') 
+@extends('layouts.app')
 
 @section('content')
 <div class="container mt-4">
-    <h2 class="mb-4">Projects</h2>
+    <h2 class="mb-4">Daftar Latihan Project</h2>
 
+    {{-- Form Pencarian & Dropdown Jumlah Data per Halaman (5, 10, 25) --}}
     <form action="{{ route('projects.index') }}" method="GET" class="row g-3 mb-4 align-items-center">
         <div class="col-auto">
-            <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari project..." class="form-control">
+            <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari judul project..." class="form-control">
         </div>
+        
+        {{-- Simpan nilai perPage agar tidak hilang saat mencari --}}
         <input type="hidden" name="perPage" value="{{ request('perPage', 10) }}">
         
         <div class="col-auto">
@@ -17,6 +20,7 @@
             @endif
         </div>
 
+        {{-- Pilihan Jumlah Data per Halaman --}}
         <div class="col-auto ms-auto d-flex align-items-center gap-2">
             <label for="perPage" class="col-form-label">Tampilkan:</label>
             <select name="perPage" id="perPage" onchange="this.form.submit()" class="form-select w-auto">
@@ -28,25 +32,34 @@
         </div>
     </form>
 
+    {{-- Tabel Data --}}
     <table class="table table-bordered table-striped">
         <thead>
             <tr>
-                <th>No</th>
+                <th style="width: 70px;" class="text-center">No</th>
                 <th>Judul Project</th>
+                <th>Deskripsi</th>
                 <th>Status</th>
             </tr>
         </thead>
         <tbody>
-            @foreach ($projects as $index => $project)
+            @forelse ($projects as $index => $project)
                 <tr>
-                    <td class="text-center" style="width: 50px;">{{ $projects->firstItem() + $index }}</td>
+                    {{-- Indikator Berhasil: Nomor urut berkelanjutan antar halaman (tidak reset ke 1) --}}
+                    <td class="text-center">{{ $projects->firstItem() + $index }}</td>
                     <td>{{ $project->title }}</td>
-                    <td>{{ $project->status ?? '-' }}</td>
+                    <td>{{ $project->description }}</td>
+                    <td>{{ $project->status }}</td>
                 </tr>
-            @endforeach
+            @empty
+                <tr>
+                    <td colspan="4" class="text-center">Data project tidak ditemukan.</td>
+                </tr>
+            @endforelse
         </tbody>
     </table>
 
+    {{-- Navigasi Pagination --}}
     <div class="d-flex justify-content-center mt-4">
         {{ $projects->links() }}
     </div>
