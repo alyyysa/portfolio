@@ -27,13 +27,13 @@ Route::get('/halo/{nama?}', function ($nama = 'Tanpa Nama') {
 
 Route::redirect('/lama', '/baru');
 
-Route::get('/home', function() {
-    return view('home');
-})->name('home');
+#Route::get('/home', function() {
+  #  return view('home');
+#})->name('home');
 
-Route::get('/about', function () {
-    return view('about');
-})->name('about');
+#Route::get('/about', function () {
+ #   return view('about');
+#})->name('about');
 
 Route::prefix('portfolio')->group(function() {
     Route::get('/', fn() => view('portfolio.home'))->name('portfolio.home');
