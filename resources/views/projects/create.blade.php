@@ -1,10 +1,10 @@
-@extends('layouts.app')
+@extends('layouts.portfolio')
 
 @section('content')
 <div class="jumbotron jumbotron-fluid">
     <div class="container">
         <h1>Add Project</h1>
-        <form action="{{ route('projects.store') }}" method="POST">
+        <form action="{{ route('projects.store') }}" method="POST" enctype="multipart/form-data">       
             @csrf
             <div class="form-group mb-3">
                 <label for="title">Title</label>
@@ -18,6 +18,18 @@
                 <textarea class="form-control" id="description" rows="5" name="description" required></textarea>
                 @error('description')
                 <div class="text-danger">{{ $message }}</div>
+                @enderror
+            </div>
+            <div class="mb-3">
+                <label for="thumbnail" class="form-label">Thumbnail Project</label>
+                <input type="file" 
+                    name="thumbnail" 
+                    id="thumbnail" 
+                    class="form-control @error('thumbnail') is-invalid @enderror"
+                    accept="image/*">
+    
+                @error('thumbnail')
+                    <div class="invalid-feedback">{{ $message }}</div>
                 @enderror
             </div>
             <button type="submit" class="btn btn-warning">Submit</button>

@@ -1,4 +1,4 @@
-@extends('layouts.app')
+@extends('layouts.portfolio')
 @section('title', 'About Me')
 @section('content')
     <h1>Tentang Saya</h1>

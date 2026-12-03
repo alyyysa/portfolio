@@ -2,8 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Http\Request;
 use App\Models\Project;
+use Illuminate\Support\Str;
 
 class ProjectController extends Controller
 {
@@ -11,15 +14,24 @@ class ProjectController extends Controller
     public function index(Request $request)
     {
         $search = $request->input('search');
+        $status = $request->input('status');
         $perPage = $request->input('perPage', 10);
-        $projects = Project::when($search, function ($query, $search) {
-            return $query->where('title', 'like', '%' . $search . '%');
-            })
+
+        $projects = Project::with('category', 'technologies')
+            ->when($search, fn ($query, $search) =>
+                $query->where(fn ($w) =>
+                    $w->where('title', 'like', '%' . $search . '%')
+                      ->orWhere('description', 'like', '%' . $search . '%')
+                )
+            )
+            ->when($status, fn ($query, $status) =>
+                $query->where('status', $status)
+            )
             ->orderBy('created_at', 'desc')
             ->paginate($perPage)
-            ->appends(['search' => $search, 'perPage' => $perPage]);
-            
-        return view('projects.index', compact('projects', 'search', 'perPage'));
+            ->withQueryString();
+
+        return view('projects.index', compact('projects', 'search', 'status', 'perPage'));
     }
     
     public function create()
@@ -30,13 +42,34 @@ class ProjectController extends Controller
     
     public function store(Request $request)
     {
-        $request->validate([
-        'title' => 'required|string|min:5|max:200',
-        'description' => 'required|string|min:10',
+        $validated = $request->validate([
+            'category_id'    => 'nullable|exists:categories,id',
+            'title'          => 'required|string|min:5|max:200|unique:projects,title',
+            'description'    => 'required|string|min:10',
+            'technologies'   => 'nullable|array',
+            'technologies.*' => 'exists:technologies,id',
+            'thumbnail'      => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048|dimensions:min_width=400,min_height=300',
+        ], [
+            'thumbnail.dimensions' => 'Ukuran gambar thumbnail minimal 400x300 piksel.',
         ]);
-        Project::create($request->only(['title', 'description']));
+
+        $validated['slug'] = Str::slug($validated['title']);
+
+        $technologyIds = $validated['technologies'] ?? [];
+        unset($validated['technologies']);
+
+        if ($request->hasFile('thumbnail')) {
+             $validated['thumbnail'] = $request->file('thumbnail')
+                ->store('projects/thumbnails', 'public');
+         }
+
+        $project = Project::create($validated);
+        $project->technologies()->attach($technologyIds);
+
+        Cache::forget('portfolio.featured');
+
         return redirect()->route('projects.index')
-        ->with('success', 'Proyek berhasil ditambahkan.');
+            ->with('success', 'Proyek berhasil ditambahkan.');
     }
 
     
@@ -44,8 +77,9 @@ class ProjectController extends Controller
     {
         $data = array(
             'id' => "projects",
-            'projects' => Project::find($id)
+            'projects' => Project::findOrFail($id),
         );
+        $data['projects']->load('images');
         return view('projects.show')->with($data);
     }
 
@@ -63,11 +97,34 @@ class ProjectController extends Controller
     public function update(Request $request, string $id)
     {
         $validatedData = $request->validate([
-        'title' => 'required|string|min:5|max:255',
-        'description' => 'required|string|min:10',
+            'category_id'    => 'nullable|exists:categories,id',
+            'title'          => 'required|string|min:5|max:255|unique:projects,title,' . $id,
+            'description'    => 'required|string|min:10',
+            'technologies'   => 'nullable|array',
+            'technologies.*' => 'exists:technologies,id',
+            'thumbnail'      => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048|dimensions:min_width=400,min_height=300',
+        ], [
+            'thumbnail.dimensions' => 'Ukuran gambar thumbnail minimal 400x300 piksel.',
         ]);
+
+        $validatedData['slug'] = Str::slug($validatedData['title']);
+
+        $technologyIds = $validatedData['technologies'] ?? [];
+        unset($validatedData['technologies']);
+
         $projects = Project::findOrFail($id);
+        if ($request->hasFile('thumbnail')) {
+            if ($projects->thumbnail) {
+                Storage::disk('public')->delete($projects->thumbnail);
+            }
+            $validatedData['thumbnail'] = $request->file('thumbnail')
+                ->store('projects/thumbnails', 'public');
+        }
         $projects->update($validatedData);
+        $projects->technologies()->sync($technologyIds);
+
+        Cache::forget('portfolio.featured');
+
         return redirect()->route('projects.index')
         ->with('success', 'Proyek berhasil diperbarui.');
     }
@@ -76,9 +133,20 @@ class ProjectController extends Controller
     public function destroy(string $id)
     {
         $projects = Project::findOrFail($id);
+
+        if ($projects->thumbnail) {
+            Storage::disk('public')->delete($projects->thumbnail);
+        }
+
+        foreach ($projects->images as $image) {
+            Storage::disk('public')->delete($image->image);
+        }
+
         $projects->delete();
-        return redirect()->route('projects.index')
-        ->with('success', 'Proyek berhasil dihapus.');
+
+        Cache::forget('portfolio.featured');
+
+        return redirect()->back()->with('success', 'Proyek berhasil dihapus.');
     }
 
     public function trash()

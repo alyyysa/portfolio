@@ -12,7 +12,19 @@ class Project extends Model
 {
     use HasFactory, SoftDeletes;
 
-    protected $fillable = ['title', 'description', 'status'];
+    protected $fillable = [
+        'category_id',
+        'title',
+        'slug',
+        'short_description',
+        'description',
+        'status',
+        'project_date',
+        'is_featured',
+        'project_url',
+        'repository_url',
+        'thumbnail',
+    ];
 
     public function scopeToday(Builder $query): Builder
     {
@@ -41,6 +53,21 @@ class Project extends Model
         static::creating(function ($project) {
         Log::info('Project akan dibuat: ' . $project->title);
         });
+    }
+
+    public function images()
+    {
+    return $this->hasMany(ProjectImage::class)->orderBy('sort_order');
+    }
+
+    public function category()
+    {
+        return $this->belongsTo(Category::class);
+    }
+
+    public function technologies()
+    {
+        return $this->belongsToMany(Technology::class);
     }
 }
 

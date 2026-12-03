@@ -5,6 +5,7 @@ namespace App\Observers;
 use App\Models\Project;
 use Illuminate\Support\Facades\Log;
 
+
 class ProjectObserver
 {
     /**
@@ -46,4 +47,5 @@ class ProjectObserver
     {
         //
     }
+
 }
