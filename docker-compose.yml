@@ -4,7 +4,7 @@ services:
   app:
     build: .
     ports:
-      - "8012:80"
+      - "8015:80"
     volumes:
       - ./.env:/var/www/html/.env
       - storage-data:/var/www/html/storage
