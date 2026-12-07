@@ -45,4 +45,12 @@ class ApiTest extends TestCase
                 ],
             ]);
     }
+
+    
+    public function test_technologies_endpoint_returns_json(): void
+    {
+        $this->getJson('/api/technologies')
+            ->assertOk()
+            ->assertJsonStructure(['data']);
+    }
 }

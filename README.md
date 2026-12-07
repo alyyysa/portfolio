@@ -1,59 +1,112 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Prpject Portfolio (PPWL)
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+## Deskripsi Domain
+Aplikasi web portfolio dan manajemen project berbasis Laravel 12. Pengunjung dapat melihat daftar project, melakukan pencarian, filter kategori & teknologi, serta mengirim pesan melalui form kontak. Admin dapat mengelola project, galeri gambar, pesan masuk, cache, dan antrean (queue).
 
-## About Laravel
+## Cara Instalasi (Lokal)
+1. Clone repository dan masuk ke folder project.
+2. Jalankan `composer install` dan `npm install && npm run build`.
+3. Salin `.env.example` menjadi `.env`, sesuaikan konfigurasi database dan pastikan `QUEUE_CONNECTION=database`.
+4. Jalankan `php artisan key:generate`.
+5. Jalankan `php artisan migrate:fresh --seed`.
+6. Jalankan `php artisan storage:link`.
+7. Jalankan `php artisan serve` dan `php artisan queue:work`.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Akun Admin Contoh
+- **Email:** `admin@example.com`
+- **Password:** `password`
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Daftar Endpoint API
+- `GET /api/projects` - Daftar project published (JSON + pagination)
+- `GET /api/projects/{slug}` - Detail project berdasarkan slug
+- `GET /api/categories` - Daftar kategori beserta jumlah project
+- `GET /api/technologies` (atau `/api/tags`) - Daftar teknologi beserta jumlah project
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Catatan Deployment (Docker)
+Project ini menggunakan `docker-compose.yml` dengan 3 service: `app` (port `8015`), `queue` (`php artisan queue:work`), dan `db` (`mariadb:11.4`).
+- Jalankan container: `docker compose up -d --build`
+- Cek status container: `docker compose ps`V
 
-## Learning Laravel
+## ERD
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+```mermaid
+erDiagram
+    CATEGORIES ||--o{ PROJECTS : "has many"
+    PROJECTS ||--o{ PROJECT_IMAGES : "has many"
+    PROJECTS }o--o{ TECHNOLOGIES : "belongs to many"
+    PROJECTS ||--o{ PROJECT_TECHNOLOGY : "pivot"
+    TECHNOLOGIES ||--o{ PROJECT_TECHNOLOGY : "pivot"
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+    USERS {
+        bigint id PK
+        string name
+        string email
+        string role
+        string password
+    }
 
-## Laravel Sponsors
+    CATEGORIES {
+        bigint id PK
+        string name
+        string slug
+    }
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+    PROJECTS {
+        bigint id PK
+        bigint category_id FK
+        string title
+        string slug
+        text short_description
+        text description
+        string status
+        string thumbnail
+        date project_date
+        boolean is_featured
+        string project_url
+        string repository_url
+    }
 
-### Premium Partners
+    PROJECT_IMAGES {
+        bigint id PK
+        bigint project_id FK
+        string image_path
+    }
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+    TECHNOLOGIES {
+        bigint id PK
+        string name
+        string slug
+    }
 
-## Contributing
+    PROJECT_TECHNOLOGY {
+        bigint id PK
+        bigint project_id FK
+        bigint technology_id FK
+    }
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+    CONTACTS {
+        bigint id PK
+        string name
+        string email
+        text message
+        boolean is_read
+    }
 
-## Code of Conduct
+    EDUCATIONS {
+        bigint id PK
+        string institution
+        string major
+        string degree
+        integer start_year
+        integer end_year
+    }
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+    EXPERIENCES {
+        bigint id PK
+        string title
+        string company
+        text description
+        integer start_year
+        integer end_year
+    }
+```

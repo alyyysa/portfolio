@@ -2,54 +2,30 @@
 
 namespace Database\Seeders;
 
-use App\Models\Education;
-use App\Models\Experience;
+use App\Models\User;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Hash;
 
-class EducationExperienceSeeder extends Seeder
+class DatabaseSeeder extends Seeder
 {
+    /**
+     * Seed the application's database.
+     */
     public function run(): void
     {
-        Education::insert([
+        User::firstOrCreate(
+            ['email' => 'admin@example.com'],
             [
-                'institution' => 'SMA Negeri 6 Jakarta',
-                'major'       => 'IPA',
-                'degree'      => 'SMA',
-                'start_year'  => 2020,
-                'end_year'    => 2023,
-                'created_at'  => now(),
-                'updated_at'  => now(),
-            ],
-            [
-                'institution' => 'Universitas Gadjah Mada',
-                'major'       => 'Teknologi Rekayasa Perangkat Lunak',
-                'degree'      => 'D4',
-                'start_year'  => 2023,
-                'end_year'    => null,
-                'created_at'  => now(),
-                'updated_at'  => now(),
-            ],
-        ]);
+                'name' => 'Admin Portfolio',
+                'password' => Hash::make('password'),
+                'role' => 'admin',
+                'email_verified_at' => now(),
+            ]
+        );
 
-        Experience::insert([
-            [
-                'title'       => 'Barista',
-                'company'     => 'Food & Beverage',
-                'description' => 'Pengalaman kerja di bidang Food & Beverage dan pelayanan pelanggan.',
-                'start_year'  => 2022,
-                'end_year'    => 2023,
-                'created_at'  => now(),
-                'updated_at'  => now(),
-            ],
-            [
-                'title'       => 'Project Praktikum Pemrograman Web',
-                'company'     => 'Universitas Gadjah Mada',
-                'description' => 'Pembuatan aplikasi web portofolio berbasis Laravel.',
-                'start_year'  => 2026,
-                'end_year'    => null,
-                'created_at'  => now(),
-                'updated_at'  => now(),
-            ],
+        $this->call([
+            PortfolioTestSeeder::class,
+            EducationExperienceSeeder::class,
         ]);
     }
 }

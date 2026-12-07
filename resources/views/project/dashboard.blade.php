@@ -8,25 +8,15 @@
 
     <div class="container mt-4">
 
-        <div class="row g-4 mb-4">
-            <div class="col-md-2">
-                <x-stat-card label="Total Projects" :value="$totalProjects" />
-            </div>
-            <div class="col-md-2">
-                <x-stat-card label="Published" :value="$totalPublished" color="text-green-600" />
-            </div>
-            <div class="col-md-2">
-                <x-stat-card label="Draft" :value="$totalDraft" color="text-yellow-600" />
-            </div>
-            <div class="col-md-2">
-                <x-stat-card label="Total Users" :value="$totalUsers" color="text-purple-600" />
-            </div>
-            <div class="col-md-2">
-                <x-stat-card label="Messages" :value="$totalMessages" color="text-blue-600" />
-            </div>
-            <div class="col-md-2">
-                <x-stat-card label="Unread" :value="$unreadMessages" color="text-red-600" />
-            </div>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+            <x-stat-card label="Total Projects" :value="$totalProjects" />
+            <x-stat-card label="Published" :value="$totalPublished" color="text-green-600" />
+            <x-stat-card label="Draft" :value="$totalDraft" color="text-yellow-600" />
+            <x-stat-card label="Total Users" :value="$totalUsers" color="text-purple-600" />
+            <x-stat-card label="Messages" :value="$totalMessages" color="text-blue-600" />
+            <x-stat-card label="Unread" :value="$unreadMessages" color="text-red-600" />
+            <x-stat-card label="Categories" :value="$totalCategories" color="text-indigo-600" />
+            <x-stat-card label="Technologies" :value="$totalTechnologies" color="text-teal-600" />
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">

@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Category;
+use App\Models\Technology;
 use App\Models\Project;
 use App\Models\User;
 use App\Models\Contact;
@@ -24,6 +26,8 @@ class DashboardController extends Controller
             'hasCategoriesCache' => Cache::has('portfolio.categories'),
             'pendingJobs'    => DB::table('jobs')->count(),
             'failedJobs'     => DB::table('failed_jobs')->count(),
+            'totalCategories'   => Category::count(),
+            'totalTechnologies' => Technology::count(),
         ]);
     }
 
