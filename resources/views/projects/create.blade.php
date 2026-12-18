@@ -20,6 +20,13 @@
                 <div class="text-danger">{{ $message }}</div>
                 @enderror
             </div>
+            <div class="form-group mb-3">
+                <label for="project_date">Tanggal Project</label>
+                <input type="date" class="form-control @error('project_date') is-invalid @enderror" id="project_date" name="project_date" value="{{ old('project_date') }}">
+                @error('project_date')
+                <div class="invalid-feedback">{{ $message }}</div>
+                @enderror
+            </div>
             <div class="mb-3">
                 <label for="thumbnail" class="form-label">Thumbnail Project</label>
                 <input type="file" 

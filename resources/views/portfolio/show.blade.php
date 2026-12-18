@@ -13,6 +13,9 @@
             <h1 class="fw-bold mb-2">{{ $project->title }}</h1>
             <p class="text-muted mb-3">
                 <small>Dibuat pada: {{ $project->created_at->format('d M Y, H:i') }}</small>
+                @if ($project->project_date)
+                    <small class="ms-3">Tanggal Project: {{ \Carbon\Carbon::parse($project->project_date)->format('d M Y') }}</small>
+                @endif
             </p>
 
             {{-- Thumbnail Utama --}}
