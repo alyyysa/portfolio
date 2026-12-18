@@ -17,7 +17,7 @@ class SendContactNotification implements ShouldQueue
 
     public function handle(): void
     {
-        throw new \Exception('Simulasi gagal');
+        Log::info("Notifikasi pesan baru dari: {$this->contact->email}");
     }
 
     public function failed(\Throwable $e): void
