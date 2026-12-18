@@ -3,16 +3,23 @@
 @section('content')
 <div class="jumbotron jumbotron-fluid">
     <div class="container">
-        <h1>Add Project</h1>
-        <form action="{{ route('projects.store') }}" method="POST" enctype="multipart/form-data">       
+        <h1>Edit Project</h1>
+        <form action="{{ route('projects.update', $projects->id) }}" method="POST" enctype="multipart/form-data">
             @csrf
+            @method('PUT')
             <div class="form-group mb-3">
                 <label for="title">Title</label>
-                <input type="text" class="form-control" id="title" name="title" required>
+                <input type="text" class="form-control @error('title') is-invalid @enderror" id="title" name="title" value="{{ old('title', $projects->title) }}" required>
+                @error('title')
+                    <div class="invalid-feedback">{{ $message }}</div>
+                @enderror
             </div>
             <div class="form-group mb-3">
                 <label for="description">Description</label>
-                <textarea class="form-control" id="description" rows="5" name="description" required></textarea>
+                <textarea class="form-control @error('description') is-invalid @enderror" id="description" rows="5" name="description" required>{{ old('description', $projects->description) }}</textarea>
+                @error('description')
+                    <div class="invalid-feedback">{{ $message }}</div>
+                @enderror
             </div>
             <div class="mb-3">
                 <label for="thumbnail" class="form-label">Thumbnail Project</label>
