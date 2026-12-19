@@ -110,3 +110,6 @@ erDiagram
         integer end_year
     }
 ```
+
+## Video UAS
+- Video Demo & Bedah Kode: https://www.youtube.com/watch?is=gRsDCQcyDn7vwxcm&v=35jNSWXi614&feature=youtu.be
